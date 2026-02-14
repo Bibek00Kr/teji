@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teji-chan!</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@300;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+    user-select: none;
+    --bg-color: #ffd6d6;
+    --env-grad: linear-gradient(135deg, #5e0b15 0%, #903749 50%, #c9184a 100%);
+    --paper-grad: linear-gradient(-45deg, #ffcad4, #ffffff, #fdf0f3, #e9a6b3);
+    --gold-soft: rgba(201, 24, 74, 0.35);
+}
+
+
+
+
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-color);
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='' width='24' height='24' viewBox='0 0 24 24' fill='red'><path d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/></svg>") 12 12, auto;
+        }
+
+        /* --- FLUID MESH BACKGROUND --- */
+        .bg-blur {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            filter: blur(100px);
+            background: radial-gradient(circle at 10% 20%, rgba(255, 182, 193, 0.7) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(255, 117, 143, 0.5) 0%, transparent 40%);
+            animation: bgShift 20s infinite alternate ease-in-out;
+        }
+
+        @keyframes bgShift {
+            0% {
+                transform: scale(1);
+            }
+
+            100% {
+                transform: scale(1.1) rotate(2deg);
+            }
+        }
+
+        /* --- SMOOTH GRADIENT ENVELOPE --- */
+        .viewport-wrapper {
+            position: relative;
+            width: 85vw;
+            height: 70vh;
+            max-width: 800px;
+            max-height: 480px;
+            z-index: 10;
+            perspective: 2500px;
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: var(--env-grad);
+            background-size: 200% 200%;
+            animation: gradientMove 6s infinite alternate ease-in-out;
+            border-radius: 40px;
+            /* Ultra smooth edges */
+            box-shadow: 0 40px 100px rgba(201, 24, 74, 0.3);
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        @keyframes gradientMove {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            100% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .flap {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 60%;
+            background: #a2001e;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top;
+            transition: transform 0.9s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 8;
+            border-radius: 40px 40px 0 0;
+        }
+
+        .seal {
+            position: absolute;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90px;
+            height: 90px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            z-index: 9;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 45px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .seal:hover {
+            transform: translate(-50%, -50%) scale(1.15) rotate(0deg);
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* --- THE PREMIUM POP-UP PAPER --- */
+        .letter {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0) rotate(-5deg);
+            width: 90vw;
+            max-width: 850px;
+            height: 85vh;
+            max-height: 650px;
+            background: var(--paper-grad);
+            background-size: 400% 400%;
+            animation: paperGradient 8s infinite ease-in-out;
+            padding: 60px;
+            box-shadow: 0 100px 200px rgba(0, 0, 0, 0.15), 0 20px 50px rgba(255, 77, 109, 0.1);
+            z-index: 100;
+            opacity: 0;
+            transition: all 1s cubic-bezier(0.19, 1, 0.22, 1);
+            border-radius: 20px;
+            /* Smooth paper edges */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        @keyframes paperGradient {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .open .flap {
+            transform: rotateX(180deg);
+        }
+
+        .open .seal {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .open .letter {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1) rotate(0deg);
+        }
+
+        /* Typography */
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            color: #c9184a;
+            font-size: clamp(2.5rem, 7vw, 4.5rem);
+            text-align: center;
+            font-weight: 700;
+        }
+
+        p {
+            font-size: 1.5rem;
+            color: #666;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-group {
+            margin-top: 20px;
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 18px 50px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            font-family: 'Quicksand';
+            cursor: pointer;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-size: 1.1rem;
+        }
+
+        .btn-yes {
+            background: #2ecc71;
+            color: white;
+            box-shadow: 0 15px 30px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-yes:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(46, 204, 113, 0.4);
+        }
+
+        .btn-no {
+            background: #ff4d6d;
+            color: white;
+            box-shadow: 0 15px 30px rgba(255, 77, 109, 0.2);
+            position: relative;
+        }
+
+        /* --- SIGNATURE --- */
+        .signature-block {
+            text-align: right;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            padding-right: 20px;
+        }
+
+        .signature {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.2rem;
+            color: #c9184a;
+            display: inline-block;
+        }
+
+        #final-msg {
+            display: none;
+            width: 100%;
+            flex-grow: 1;
+            flex-direction: column;
+            justify-content: center;
+            display: none;
+        }
+
+        .quote {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            margin: 15px 0;
+            color: #444;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        /* Custom Heart Particles */
+        .cursor-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            animation: floatOut 1.5s forwards cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes floatOut {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-blur"></div>
+
+    <div class="viewport-wrapper" id="wrapper">
+        <div class="envelope" id="env">
+            <div class="flap"></div>
+            <div class="seal" onclick="openEnv()">💖</div>
+
+            <div class="letter" id="letter">
+                <div id="proposal"
+                    style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center;">
+                    <h1 id="headline">Dear Teji-chan!~</h1>
+                    <p>I wrote this specially for you...</p>
+                    <h2
+                        style="font-family: 'Dancing Script'; text-align: center; font-size: clamp(1.8rem, 5vw, 2.8rem); color: #c9184a; margin: 20px 0;">
+                        Will you be my Valentine?</h2>
+                    <div class="btn-group">
+                        <button class="btn btn-yes" onclick="celebrate()">Yes, I will!</button>
+                        <button class="btn btn-no" id="noBtn">No</button>
+                    </div>
+                </div>
+
+                <div id="final-msg">
+                    <div id="quotes"></div>
+                </div>
+
+                <div class="signature-block" id="sigBlock">
+                    <span class="signature">~Your Beku</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Fluid Open Animation
+        function openEnv() {
+            document.getElementById('wrapper').classList.add('open');
+        }
+
+        // 2. Ultra-Smooth Mouse Trail
+        document.addEventListener('mousemove', (e) => {
+            if (Math.random() > 0.15) {
+                const heart = document.createElement('div');
+                heart.className = 'cursor-heart';
+                heart.innerHTML = '💕';
+                heart.style.left = e.clientX + 'px';
+                heart.style.top = e.clientY + 'px';
+                const tx = (Math.random() - 0.5) * 150;
+                const ty = (Math.random() - 0.5) * 150 - 80;
+                heart.style.setProperty('--tx', `${tx}px`);
+                heart.style.setProperty('--ty', `${ty}px`);
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 8000);
+            }
+        });
+
+        // 3. Evasive No (Smooth Glide)
+        const noBtn = document.getElementById('noBtn');
+        let scale = 1;
+        noBtn.addEventListener('mouseover', () => {
+            const x = (Math.random() - 0.5) * 450;
+            const y = (Math.random() - 0.5) * 450;
+            scale *= 0.8;
+            noBtn.style.transition = "all 0.5s cubic-bezier(0.23, 1, 0.32, 1)";
+            noBtn.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+        });
+
+        // 4. Celebration Logic
+        function celebrate() {
+            document.getElementById('proposal').style.transition = "opacity 0.5s ease";
+            document.getElementById('proposal').style.opacity = '0';
+
+            setTimeout(() => {
+                document.getElementById('proposal').style.display = 'none';
+                const final = document.getElementById('final-msg');
+                final.style.display = 'flex';
+
+                const lines = [
+                    "You make my heart smile every day.",
+                    "No matter where life takes us, I’m grateful it led me to you.",
+                    "You're my favorite adventure.",
+                    "You’re one of the kindest, most thoughtful person I know.",
+                    "I’m so proud of you and grateful for our friendship."
+                ];
+
+                const qBox = document.getElementById('quotes');
+                lines.forEach((text, i) => {
+                    const p = document.createElement('p');
+                    p.className = 'quote';
+                    p.innerText = text;
+                    p.style.opacity = 0;
+                    p.style.transform = "translateY(20px)";
+                    p.style.transition = `all 1s cubic-bezier(0.23, 1, 0.32, 1) ${i * 3}s`;
+                    qBox.appendChild(p);
+                    setTimeout(() => {
+                        p.style.opacity = 1;
+                        p.style.transform = "translateY(0)";
+                    }, 800);
+                });
+
+                setTimeout(() => {
+                    document.getElementById('sigBlock').style.opacity = 1;
+                }, lines.length * 3000);
+
+                startHeartRain();
+            }, 500);
+        }
+
+        function startHeartRain() {
+            setInterval(() => {
+                const h = document.createElement('div');
+                h.style.position = 'fixed';
+                h.style.top = '-50px';
+                h.style.left = Math.random() * 100 + 'vw';
+                h.style.fontSize = (Math.random() * 30 + 10) + 'px';
+                h.innerText = '🌸';
+                h.style.zIndex = '5';
+                h.style.pointerEvents = 'none';
+                document.body.appendChild(h);
+
+                h.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(110vh) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 3000 + 3000,
+                    easing: 'linear'
+                });
+
+                setTimeout(() => h.remove(), 6000);
+            }, 200);
+        }
+
+        // 5. Letter Randomizer for Headline
+        const head = document.getElementById('headline');
+        head.innerHTML = head.innerText.split('').map(char => {
+            const size = (0.85 + Math.random() * 0.3).toFixed(2);
+            return `<span style="font-size:${size}em; display:inline-block">${char}</span>`;
+        }).join('');
+    </script>
+</body>
+
+</html>
